@@ -93,6 +93,7 @@
       .fold-add.folded #jnlCurrentAuthorPill { display: none; }
       .m-hide { display: none !important; }
       main > section { margin-top: 0 !important; }
+      #toast { bottom: calc(5.75rem + env(safe-area-inset-bottom)) !important; }
       body[data-tab="home"] #collabBar { margin-top: .75rem !important; }
       .fold-head button { white-space: nowrap; }
     }
@@ -702,6 +703,7 @@
           <div class="sm:col-span-2">
             <label class="block text-xs text-slate-600 mb-1" for="itinDay">天數</label>
             <select id="itinDay" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-sm bg-white"></select>
+            <button id="itinFixDate" type="button" class="mt-1.5 py-1 text-sm font-medium text-brand-700 underline">日期不對？改出發日期</button>
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs text-slate-600 mb-1" for="itinTime">時間</label>
@@ -726,6 +728,13 @@
         </form>
       </div>
 
+      <div class="card p-4 flex items-center justify-between gap-3">
+        <label for="itinStart" class="min-w-0">
+          <span class="block text-base font-bold text-slate-900">出發日期</span>
+          <span id="itinRange" class="block text-sm text-slate-500 mt-0.5"></span>
+        </label>
+        <input id="itinStart" type="date" class="shrink-0 px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500" style="width:10.5rem" />
+      </div>
       <div id="itineraryDayFilter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
       <div id="itineraryList" class="space-y-4"></div>
     </section>
@@ -1369,7 +1378,7 @@
   <script>
     (function () {
       'use strict';
-      // 版本 v3.9.2（行程頁可增減天數；手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
+      // 版本 v3.9.3（行程頁可改出發日期；行程頁可增減天數；手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
 
       const STORAGE_KEY = 'travel_companion_v3';
       const DEFAULT_RATES = {
@@ -2417,6 +2426,10 @@
 
       function renderItinerary() {
         const days = Math.max(1, Number(state.trip.days) || 1);
+        const startEl = document.getElementById('itinStart');
+        if (document.activeElement !== startEl) startEl.value = state.trip.startDate || '';
+        const md = n => (computeDayDateLabel(n).match(/\((.+)\)/) || [])[1];
+        document.getElementById('itinRange').textContent = md(1) ? (days > 1 ? `${md(1)}～${md(days)}` : md(1)) : '還沒選日期';
         const filterEl = document.getElementById('itineraryDayFilter');
         filterEl.innerHTML = `<button type="button" data-itin-filter="all" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${itineraryFilterDay === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">全部</button>` +
           Array.from({ length: days }, (_, idx) => {
@@ -3531,6 +3544,21 @@
         renderAll();
         setFold('foldItin', false);
         showToast('已加入行程');
+      });
+
+      document.getElementById('itinStart').addEventListener('change', (e) => {
+        if (!e.target.value) { e.target.value = state.trip.startDate || ''; return; }
+        state.trip.startDate = e.target.value;
+        e.target.blur();
+        saveState();
+        renderAll();
+        showToast('已更改，每一天的日期都跟著調整');
+      });
+      document.getElementById('itinFixDate').addEventListener('click', () => {
+        const el = document.getElementById('itinStart');
+        el.scrollIntoView({ block: 'center' });
+        el.focus();
+        try { el.showPicker(); } catch (err) { /* 不支援時，直接點日期欄位即可 */ }
       });
 
       function changeDays(focusDay, msg) {
