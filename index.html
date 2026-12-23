@@ -1057,17 +1057,31 @@
           <p id="v37Selection" class="text-[11px] mt-2 text-slate-400">自動挑選清晰、非重複照片，依旅程排序。</p>
           <label class="block text-xs mt-2">選用旅遊環境錄音（本機）<input id="v37Ambient" type="file" accept="audio/*" class="w-full mt-1 text-xs"></label>
           <div class="mt-3 border-t border-slate-700 pt-3 space-y-2">
-            <div class="text-sm font-bold">本機動態影片素材</div>
-            <p class="text-[11px] text-slate-400">選擇足跡後匯入短影片，依站點剪輯；不會上傳或寫入旅程，重新整理需重選。</p>
-            <label class="block text-xs">對應足跡<select id="v372Stop" class="w-full mt-1 rounded-lg bg-slate-800 p-2 text-white"></select></label>
-            <label class="block text-xs">匯入影片（最多 8 段，單段 150 MB）<input id="v372Files" type="file" accept="video/*,.mp4,.mov,.webm" multiple class="w-full mt-1 text-xs"></label>
+            <div class="flex items-center justify-between gap-2"><div class="text-base font-bold">影片片段（和旅伴共用）</div><span id="v372Count" class="text-xs text-slate-400"></span></div>
+            <p id="v372Old" hidden class="text-sm rounded-lg bg-amber-900 text-amber-100 p-2">主揪還沒更新雲端程式（Code.gs），影片和軌跡暫時只存在這支手機。更新後會自動共享。</p>
+            <label class="block text-sm">這段影片是哪一站拍的<select id="v372Stop" class="w-full mt-1 rounded-lg bg-slate-800 p-2 text-white"></select></label>
+            <label class="block text-sm">從影片第幾秒開始取<input id="v372From" type="number" min="0" step="1" value="0" inputmode="numeric" class="w-full mt-1 rounded-lg bg-slate-800 p-2 text-white" style="color:#fff;background:#1e293b"></label>
+            <label id="v372PickLabel" class="flex items-center justify-center rounded-lg bg-brand-600 text-white font-bold py-3 cursor-pointer">＋ 選擇影片<input id="v372Files" type="file" accept="video/*,.mp4,.mov,.webm" multiple class="sr-only"></label>
+            <div class="rounded-lg bg-slate-800 p-3 text-sm text-slate-200">
+              <p class="font-bold mb-1">上傳限制</p>
+              <ul class="list-disc pl-5 space-y-0.5">
+                <li>每段最長 <b>10 秒</b>，超過會自動剪短</li>
+                <li>原始影片每個 <b>150 MB</b> 以內（MP4、MOV、WebM）</li>
+                <li>整趟旅程最多 <b>30 段</b>，一支成果影片最多用 8 段</li>
+                <li>處理後每段約 3～5 MB，存在主揪的 Google 雲端硬碟</li>
+              </ul>
+              <p class="mt-1 text-slate-400">處理 10 秒的影片約需 10 多秒，過程中請停在這個畫面。</p>
+            </div>
+            <label class="flex gap-2 items-center text-sm"><input id="v372Wifi" type="checkbox" checked>只在 Wi-Fi 時自動上傳影片</label>
+            <button id="v372Upload" type="button" hidden class="w-full rounded-lg border border-slate-500 py-2.5 text-sm text-slate-100"></button>
+            <button id="v372Download" type="button" hidden class="w-full rounded-lg border border-slate-500 py-2.5 text-sm text-slate-100"></button>
             <label class="inline-flex gap-2 items-center text-xs"><input id="v372Original" type="checkbox" checked>保留影片原聲（配樂自動降低）</label>
             <div id="v372Clips" class="space-y-1 text-xs" aria-live="polite"></div>
             <div class="grid grid-cols-2 gap-2">
               <label class="text-xs">輸出解析度<select id="v372Resolution" class="w-full mt-1 rounded-lg bg-slate-800 p-2 text-white"><option value="1080">Full HD 1080p</option><option value="720">省資源 720p</option></select></label>
               <label class="text-xs">目標影格率<select id="v372FPS" class="w-full mt-1 rounded-lg bg-slate-800 p-2 text-white"><option value="24">24 fps</option><option value="30">30 fps</option></select></label>
             </div>
-            <p id="v372Status" class="text-[11px] text-amber-200" aria-live="polite"></p>
+            <p id="v372Status" class="text-sm text-amber-200" aria-live="polite"></p>
           </div>
         </div>
         <div id="v3dStageFrame" class="aspect-portrait relative rounded-xl overflow-hidden bg-slate-950 border border-slate-700/80 shadow-xl">
@@ -1198,7 +1212,7 @@
               <label class="text-xs">地形畫質<select id="v38Detail" class="w-full mt-1 rounded-lg bg-slate-800 p-2"><option value="balanced">平衡</option><option value="high">高細節</option><option value="lite">省資源</option></select></label>
             </div>
             <div class="border-t border-slate-700 pt-2">
-              <label class="block text-xs">匯入 GPX 軌跡（本機、不上傳）<input type="file" id="v38GPX" accept=".gpx,application/gpx+xml" class="w-full mt-1 text-xs"></label>
+              <label class="block text-xs">匯入 GPX 軌跡（和旅伴共用；單檔 5 MB 以內）<input type="file" id="v38GPX" accept=".gpx,application/gpx+xml" class="w-full mt-1 text-xs"></label>
               <button id="v38ClearGPX" type="button" class="mt-2 text-xs underline text-amber-200">移除 GPX／回復原路線</button>
               <p id="v38GPXStatus" class="text-[11px] mt-1 text-slate-400" aria-live="polite">至少兩個含座標足跡，依序比對單一連續 GPX track；不會修改足跡資料。</p>
             </div>
@@ -1378,7 +1392,7 @@
   <script>
     (function () {
       'use strict';
-      // 版本 v3.9.3（行程頁可改出發日期；行程頁可增減天數；手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
+      // 版本 v4.0（影片片段、GPX、影片設定共享；行程頁可改出發日期；行程頁可增減天數；手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
 
       const STORAGE_KEY = 'travel_companion_v3';
       const DEFAULT_RATES = {
@@ -1500,6 +1514,378 @@
       }
 
       // ==================== 資料安全層：照片庫、欄位清理、逐筆同步 ====================
+      // ==================== v4.0 共享素材：影片片段、GPX 軌跡、影片設定 ====================
+      const CLIP = { seconds: 10, short: 720, rate: 2600000, sourceMB: 150, perTrip: 30, perFilm: 8, uploadBytes: 12000000 };
+      const MEDIA_TYPES = {
+        clips: { journalId: 's', author: 's', name: 's', duration: 'n', bytes: 'n', mime: 's' },
+        tracks: { name: 's', author: 's', count: 'n', sig: 's' },
+        film: { value: 's' }
+      };
+      const VIDEO_SRC_RE = /^data:(video\/(?:mp4|webm|quicktime));base64,/;
+      const isMediaKey = k => k.slice(0, k.indexOf('/')) in MEDIA_TYPES;
+      function canonMedia(table, rec) {
+        const out = {};
+        Object.keys(MEDIA_TYPES[table]).forEach(f => { out[f] = coerce(rec[f], MEDIA_TYPES[table][f]); });
+        if ('duration' in out) out.duration = Math.round(out.duration * 10) / 10;
+        return out;
+      }
+      const cleanId = id => (/^[\w-]{1,80}$/.test(id || '') ? id : '');
+      function normalizeMedia(src) {
+        const seen = new Set();
+        return {
+          clips: (Array.isArray(src.clips) ? src.clips : []).filter(c => c && cleanId(c.id) && !seen.has(c.id) && seen.add(c.id)).map(c => Object.assign({ id: c.id }, canonMedia('clips', c))),
+          track: src.track && src.track.sig ? canonMedia('tracks', src.track) : null,
+          film: typeof src.film === 'string' ? src.film.slice(0, 2000) : ''
+        };
+      }
+
+      // 影片檔另外放一個資料庫，不和照片混在一起
+      const mediaStore = {
+        have: new Set(),
+        dbp: null,
+        open() {
+          if (!this.dbp) {
+            this.dbp = new Promise((ok, no) => {
+              const r = indexedDB.open('travel_companion_media', 1);
+              r.onupgradeneeded = () => r.result.createObjectStore('media');
+              r.onsuccess = () => ok(r.result);
+              r.onerror = () => no(r.error);
+            });
+          }
+          return this.dbp;
+        },
+        async tx(mode, fn) {
+          const db = await this.open();
+          return new Promise((ok, no) => {
+            const t = db.transaction('media', mode), req = fn(t.objectStore('media'));
+            t.oncomplete = () => ok(req && req.result);
+            t.onerror = t.onabort = () => no(t.error);
+          });
+        },
+        async put(k, v) { await this.tx('readwrite', s => s.put(v, k)); this.have.add(k); },
+        get(k) { return this.tx('readonly', s => s.get(k)); },
+        async del(k) { this.have.delete(k); return this.tx('readwrite', s => s.delete(k)); },
+        async init() { try { this.have = new Set(await this.tx('readonly', s => s.getAllKeys())); } catch (err) { /* 無痕模式 */ } }
+      };
+      async function sweepMedia() {
+        try {
+          const keep = new Set();
+          const bk = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
+          [state, bk].filter(Boolean).forEach(st => { (st.clips || []).forEach(c => keep.add(c.id)); if (st.track) keep.add(st.track.sig); });
+          for (const k of [...mediaStore.have]) {
+            const id = k.slice(k.indexOf(':') + 1), born = parseInt(id.split('_')[1], 36) || 0;
+            if (!keep.has(id) && Date.now() - born > 86400000) await mediaStore.del(k);
+          }
+        } catch (err) { /* 清理失敗不影響使用 */ }
+      }
+
+      // ---------- 上傳時機：影片較大，預設等 Wi-Fi ----------
+      const WIFI_KEY = 'travel_companion_clip_wifi_v1';
+      let clipUploadNow = false;
+      const wifiOnly = () => { try { return localStorage.getItem(WIFI_KEY) !== '0'; } catch (err) { return true; } };
+      function onWifi() {
+        const c = navigator.connection;
+        if (c && c.type) { if (/wifi|ethernet/.test(c.type)) return true; if (c.type === 'cellular') return false; }
+        return !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); // 手機看不出網路類型時，先不自動上傳
+      }
+      const clipUploadAllowed = () => clipUploadNow || !wifiOnly() || onWifi();
+      const clipUploaded = id => !!cloud.shadow['clips/' + id] && cloud.shadow['clips/' + id] !== 'DEL';
+      const badClips = new Set();
+      function waitingClips() {
+        if (!cloud.joined || !cloud.api) return [];
+        return state.clips.filter(c => !clipUploaded(c.id) && mediaStore.have.has('clip:' + c.id) && !badClips.has(c.id));
+      }
+
+      const blobToDataUrl = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+      function dataUrlToBlob(url) {
+        const mime = VIDEO_SRC_RE.exec(url.slice(0, 60))[1], bin = atob(url.slice(url.indexOf(',') + 1)), a = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        return new Blob([a], { type: mime });
+      }
+
+      async function pushClips(session) {
+        for (const c of waitingClips()) {
+          if (!clipUploadAllowed()) break;
+          const k = 'clips/' + c.id, m = cloud.meta[k];
+          if (!m) continue;
+          try {
+            const blob = await mediaStore.get('clip:' + c.id);
+            if (!blob) continue;
+            mediaStatus(`正在上傳影片「${c.name}」…`);
+            const raw = await blobToDataUrl(blob);
+            const dataUrl = 'data:' + c.mime + raw.slice(raw.indexOf(';base64,'));
+            const thumb = (await mediaStore.get('thumb:' + c.id).catch(() => '')) || '';
+            const up = await api('uploadClip', Object.assign({ id: c.id, t: m.t, dataUrl, thumb }, canonMedia('clips', c)), 240000);
+            if (session !== cloud) return;
+            cloud.shadow[k] = m.h;
+            bumpRev(up, true);
+            saveCloud();
+            mediaStatus(`「${c.name}」已上傳，旅伴可以使用了`);
+          } catch (err) {
+            if (!(err instanceof ApiError) || !['bad_clip', 'too_many_clips'].includes(err.message)) throw err;
+            badClips.add(c.id);
+            mediaStatus(err.message === 'too_many_clips' ? `整趟旅程已滿 ${CLIP.perTrip} 段，「${c.name}」沒有上傳` : `「${c.name}」格式或大小不符，沒有上傳`);
+          }
+          v372Refresh();
+        }
+        clipUploadNow = false;
+      }
+
+      // ---------- 把手機影片剪短、縮小 ----------
+      async function encodeClip(file, from, onProgress) {
+        const url = URL.createObjectURL(file), v = v372NewMedia(url);
+        let ac = null, stream = null, raf = 0;
+        try {
+          await v372Wait(v, ['loadedmetadata', 'loadeddata', 'canplay'], () => v.readyState >= 2 && v.videoWidth > 0, 20000);
+          const total = Number.isFinite(v.duration) ? v.duration : 0;
+          if (total && total < 0.7) throw new Error('影片不到 1 秒');
+          const start = total && from > total - 0.7 ? 0 : from;
+          const span = total ? Math.min(CLIP.seconds, total - start) : CLIP.seconds;
+          const scale = Math.min(1, CLIP.short / Math.min(v.videoWidth, v.videoHeight));
+          const c = document.createElement('canvas');
+          c.width = Math.round(v.videoWidth * scale / 2) * 2; c.height = Math.round(v.videoHeight * scale / 2) * 2;
+          const ctx = c.getContext('2d'), draw = () => ctx.drawImage(v, 0, 0, c.width, c.height);
+          if (start) { v.currentTime = start; await v372Wait(v, ['seeked'], () => !v.seeking && v.readyState >= 2, 15000); }
+          draw();
+          const small = document.createElement('canvas'), k = 320 / Math.max(c.width, c.height);
+          small.width = Math.round(c.width * k); small.height = Math.round(c.height * k);
+          small.getContext('2d').drawImage(c, 0, 0, small.width, small.height);
+          const thumb = small.toDataURL('image/jpeg', 0.6);
+          if (typeof MediaRecorder === 'undefined' || !c.captureStream) {
+            // 太舊的瀏覽器不能剪輯：夠短夠小就直接用原檔
+            if (total && total <= CLIP.seconds + 0.5 && file.size <= CLIP.uploadBytes && /^video\/(mp4|webm|quicktime)$/.test(file.type)) return { blob: file, thumb, duration: total, mime: file.type };
+            throw new Error('這個瀏覽器不能剪影片，請先剪成 10 秒內、12 MB 以下');
+          }
+          stream = c.captureStream(30);
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            ac = new AC(); await Promise.race([ac.resume(), new Promise(ok => setTimeout(ok, 1500))]);
+            if (ac.state === 'running') {
+              const dest = ac.createMediaStreamDestination();
+              ac.createMediaElementSource(v).connect(dest); // 只錄進檔案，不會從喇叭播出來
+              v.muted = false;
+              dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+            }
+          } catch (err) { /* 沒有聲音軌也照常處理畫面 */ }
+          const type = ['video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x)) || '';
+          const rec = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: CLIP.rate, audioBitsPerSecond: 96000 }, type ? { mimeType: type } : {}));
+          const chunks = [];
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          const stopped = new Promise(ok => { rec.onstop = ok; });
+          try { await v.play(); } catch (err) { v.muted = true; await v.play(); }
+          rec.start(500);
+          const used = await new Promise((ok, no) => {
+            const limit = setTimeout(() => finish(new Error('處理逾時')), (span + 25) * 1000);
+            const hidden = () => { if (document.hidden) finish(new Error('處理時切換了畫面，請再選一次')); };
+            const finish = err => { clearTimeout(limit); cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hidden); err ? no(err) : ok(Math.min(span, v.currentTime - start)); };
+            document.addEventListener('visibilitychange', hidden);
+            v.addEventListener('error', () => finish(new Error('影片無法讀取')), { once: true });
+            const tick = () => {
+              draw();
+              const t = v.currentTime - start;
+              onProgress(Math.max(0, Math.min(1, t / span)));
+              if (t >= span - 0.02 || v.ended) return finish();
+              raf = requestAnimationFrame(tick);
+            };
+            tick();
+          });
+          rec.stop(); v.pause();
+          await stopped;
+          const mime = (rec.mimeType || type || chunks[0].type).split(';')[0];
+          const blob = new Blob(chunks, { type: mime });
+          if (!blob.size || used < 0.5) throw new Error('沒有錄到畫面');
+          if (blob.size > CLIP.uploadBytes) throw new Error('處理後仍然太大');
+          return { blob, thumb, duration: used, mime };
+        } finally {
+          cancelAnimationFrame(raf);
+          if (stream) stream.getTracks().forEach(t => t.stop());
+          if (ac) ac.close().catch(() => {});
+          v372Release(v); URL.revokeObjectURL(url);
+        }
+      }
+
+      // ---------- 旅伴素材下載 ----------
+      let mediaBusy = false;
+      async function fetchMedia() { // 只抓縮圖和軌跡；影片本體等要做影片時才下載
+        if (mediaBusy) return;
+        mediaBusy = true;
+        const session = cloud;
+        try {
+          if (cloud.joined && cloud.api) {
+            for (const c of state.clips.slice()) {
+              if (mediaStore.have.has('thumb:' + c.id) || !clipUploaded(c.id)) continue;
+              const r = await api('getThumb', { id: c.id }).catch(err => { if (err instanceof ApiError) return null; throw err; });
+              if (session !== cloud) return;
+              if (r && PHOTO_SRC_RE.test(r.dataUrl || '')) await mediaStore.put('thumb:' + c.id, r.dataUrl).catch(() => {});
+            }
+            const t = state.track;
+            if (t && !mediaStore.have.has('track:' + t.sig)) {
+              const r = await api('getTrack', { id: 'main' }).catch(err => { if (err instanceof ApiError) return null; throw err; });
+              if (session !== cloud) return;
+              if (r && r.sig === t.sig && hashOf(r.points) === t.sig) await mediaStore.put('track:' + t.sig, r.points).catch(() => {});
+            }
+          }
+        } catch (err) { /* 下次同步再補 */ } finally { mediaBusy = false; }
+        await loadMedia();
+      }
+
+      // 讓影片引擎拿得到目前旅程的素材
+      let trackPoints = { sig: '', points: null };
+      async function loadMedia() {
+        const ids = new Set(state.clips.map(c => c.id));
+        if (film.busy || v3d.isPlaying) { film.pendingSync = true; return; }
+        v372Clips.slice().forEach(c => { if (!ids.has(c.id)) v372Drop(c); });
+        for (const c of state.clips) {
+          let run = v372Clips.find(x => x.id === c.id);
+          if (!run) { run = { id: c.id, scope: 'trip', url: '', start: 0, poster: null, thumb: '' }; v372Clips.push(run); }
+          Object.assign(run, { stopId: c.journalId, name: c.name, author: c.author, bytes: c.bytes, duration: c.duration });
+          if (!run.poster && mediaStore.have.has('thumb:' + c.id)) {
+            run.thumb = await mediaStore.get('thumb:' + c.id).catch(() => '') || '';
+            if (run.thumb) { const im = new Image(); im.src = run.thumb; await im.decode().catch(() => {}); if (im.naturalWidth) run.poster = im; }
+          }
+          if (!run.url && mediaStore.have.has('clip:' + c.id)) {
+            const blob = await mediaStore.get('clip:' + c.id).catch(() => null);
+            if (blob) run.url = URL.createObjectURL(blob);
+          }
+        }
+        const t = state.track;
+        if (!t) trackPoints = { sig: '', points: null };
+        else if (trackPoints.sig !== t.sig && mediaStore.have.has('track:' + t.sig)) {
+          const enc = await mediaStore.get('track:' + t.sig).catch(() => '');
+          if (enc) trackPoints = { sig: t.sig, points: decodeLine(enc) };
+        }
+        film.timelineCache = null; film.skipMissing = false;
+        if (activeTab === 'video3d') fSync(); else v372Refresh();
+      }
+
+      async function downloadClips(list) {
+        let done = 0;
+        for (const c of list) {
+          mediaStatus(`正在下載旅伴影片 ${done + 1}/${list.length}…`);
+          try {
+            const r = await api('getClip', { id: c.id }, 240000);
+            if (!VIDEO_SRC_RE.test((r.dataUrl || '').slice(0, 60))) continue;
+            await mediaStore.put('clip:' + c.id, dataUrlToBlob(r.dataUrl));
+            done++;
+          } catch (err) { if (!(err instanceof ApiError)) break; }
+        }
+        await loadMedia();
+        mediaStatus(done === list.length ? `旅伴的 ${done} 段影片都下載好了` : `下載了 ${done}/${list.length} 段，請在網路穩定時再試`);
+        return done === list.length;
+      }
+      const mb = n => (n < 1048576 ? '不到 1 MB' : `約 ${Math.round(n / 1048576)} MB`);
+      // 這支影片真正會用到、但還沒下載的片段
+      function missingClips() {
+        if (film.demo || !cloud.joined) return [];
+        return v372Wanted(film.duration, v37Select().length).filter(c => !c.url && clipUploaded(c.id));
+      }
+      function askDownload() {
+        const list = missingClips();
+        if (!list.length) return false;
+        openConfirm('下載旅伴的影片', `這支影片會用到 ${list.length} 段還沒下載的片段（${mb(list.reduce((n, c) => n + c.bytes, 0))}）。下載好之後，再按一次播放或生成。按「取消」就先不使用這些片段。`,
+          async () => { if (await downloadClips(list)) showToast('下載好了，請再按一次播放或生成'); }, () => { film.skipMissing = true; showToast('已略過未下載的片段，請再按一次'); });
+        return true;
+      }
+
+      // ---------- GPX：壓縮成一小段文字再同步 ----------
+      function encodeLine(points) {
+        let out = '', a = 0, b = 0;
+        const put = n => { n = n < 0 ? ~(n << 1) : n << 1; while (n >= 32) { out += String.fromCharCode((32 | (n & 31)) + 63); n >>= 5; } out += String.fromCharCode(n + 63); };
+        for (const [lng, lat] of points) { const y = Math.round(lat * 1e5), x = Math.round(lng * 1e5); put(y - a); put(x - b); a = y; b = x; }
+        return out;
+      }
+      function decodeLine(str) {
+        const out = []; let i = 0, a = 0, b = 0;
+        const get = () => { let r = 0, s = 0, c; do { c = str.charCodeAt(i++) - 63; r |= (c & 31) << s; s += 5; } while (c >= 32); return r & 1 ? ~(r >> 1) : r >> 1; };
+        while (i < str.length) { a += get(); b += get(); out.push([b / 1e5, a / 1e5]); }
+        return out;
+      }
+      function packTrack(points) {
+        for (let n = Math.min(points.length, 5000); ; n = Math.floor(n * 0.8)) {
+          const pick = n >= points.length ? points : Array.from({ length: n }, (_, i) => points[Math.round(i * (points.length - 1) / (n - 1))]);
+          const enc = encodeLine(pick);
+          if (enc.length <= 40000) return enc;
+        }
+      }
+      // 依目前足跡套用共享軌跡；回傳是否有變動
+      function activateTrack() {
+        if (film.demo) return;
+        const t = state.track, before = v38ActiveTrack();
+        if (!t) { if (v38Track && v38Track.shared) v38Track = null; }
+        else if (trackPoints.sig === t.sig && trackPoints.points) {
+          const scope = v38RouteScope();
+          if (!(v38Track && v38Track.shared && v38Track.scope === scope && v38Track.sig === t.sig)) {
+            try {
+              v38Track = Object.assign({ scope, shared: true, sig: t.sig, name: t.name, author: t.author, count: t.count, error: '' }, v38MatchGPX(trackPoints.points, v3d.stops));
+              v3d.style = 'offline'; fEl('v3dStyleSel').value = 'offline'; ++film.routeRequest;
+            } catch (err) { v38Track = { scope: '', shared: true, sig: t.sig, name: t.name, count: t.count, error: err.message }; }
+          }
+        }
+        if (before !== v38ActiveTrack()) v3d.lastSig = '';
+      }
+
+      // ---------- 影片設定共享 ----------
+      const FILM_FIELDS = { duration: 'v3dDuration', style: 'v37Style', music: 'v3dMusic', palette: 'v38Palette', vehicle: 'v38Vehicle', camera: 'v38Camera', speed: 'v3dSpeedSel' };
+      let filmDefaults = null;
+      function readFilm() {
+        const o = {};
+        Object.keys(FILM_FIELDS).forEach(k => { o[k] = fEl(FILM_FIELDS[k]).value; });
+        o.original = fEl('v372Original').checked; o.aspect = v3d.aspect;
+        return o;
+      }
+      function applyFilm() {
+        if (film.busy || v3d.isPlaying || film.demo) { film.pendingFilm = true; return; }
+        let o = {};
+        try { o = JSON.parse(state.film || '{}') || {}; } catch (err) { /* 用預設 */ }
+        o = Object.assign({}, filmDefaults, o);
+        Object.keys(FILM_FIELDS).forEach(k => { const el = fEl(FILM_FIELDS[k]); if ([...el.options].some(x => x.value === String(o[k]))) el.value = String(o[k]); });
+        film.duration = Number(fEl('v3dDuration').value) || 60; film.style = fEl('v37Style').value; film.music = fEl('v3dMusic').value === 'on';
+        film.palette = fEl('v38Palette').value; film.vehicle = fEl('v38Vehicle').value; film.camera = fEl('v38Camera').value; v3d.speed = Number(fEl('v3dSpeedSel').value) || 1;
+        film.original = o.original !== false; fEl('v372Original').checked = film.original;
+        const aspect = o.aspect === 'landscape' ? 'landscape' : 'portrait';
+        if (aspect !== v3d.aspect) setAspect(aspect);
+        film.timelineCache = null; f371Cache = null; reliefMesh = null;
+      }
+      function shareFilm() {
+        if (film.demo) return;
+        const now = JSON.stringify(readFilm());
+        if (now === (state.film || JSON.stringify(filmDefaults))) return;
+        state.film = now;
+        saveState();
+      }
+
+      // 備份檔不含影片本體：匯入到別支手機時，略過沒有檔案的片段
+      function dropAbsentMedia() {
+        state.clips = state.clips.filter(c => mediaStore.have.has('clip:' + c.id));
+        if (state.track && !mediaStore.have.has('track:' + state.track.sig)) state.track = null;
+        setTimeout(() => { applyFilm(); loadMedia(); }, 0);
+      }
+      function mediaStatus(text) { fEl('v372Status').textContent = text; }
+      function removeClip(id) {
+        const c = state.clips.find(x => x.id === id);
+        if (!c) return;
+        confirmDelete('影片 ' + c.name, () => {
+          state.clips = state.clips.filter(x => x.id !== id);
+          mediaStore.del('clip:' + id).catch(() => {}); mediaStore.del('thumb:' + id).catch(() => {});
+          saveState(); loadMedia(); showToast('已移除影片片段');
+        });
+      }
+      function initMedia() {
+        filmDefaults = readFilm();
+        fEl('v372Wifi').checked = wifiOnly();
+        fEl('v372Wifi').addEventListener('change', e => { try { localStorage.setItem(WIFI_KEY, e.target.checked ? '1' : '0'); } catch (err) {} v372Refresh(); syncNow(); });
+        fEl('v372Upload').addEventListener('click', async () => {
+          clipUploadNow = true;
+          if (!await syncNow() && syncStatus === 'offline') mediaStatus('目前連不上雲端，影片還在手機裡，稍後會再試');
+          v372Refresh();
+        });
+        fEl('v372Download').addEventListener('click', async () => { fEl('v372Download').disabled = true; await downloadClips(v372AllForStops().filter(c => !c.url && clipUploaded(c.id))); });
+        [...Object.values(FILM_FIELDS), 'v372Original'].forEach(id => fEl(id).addEventListener('change', () => setTimeout(shareFilm, 0)));
+        document.querySelectorAll('.v3d-aspect-btn').forEach(b => b.addEventListener('click', () => setTimeout(shareFilm, 0)));
+        if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', () => { v372Refresh(); syncNow(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) loadMedia(); });
+      }
+
       const SYNC_KEY = 'travel_companion_sync_v1';
       const BACKUP_KEY = 'travel_companion_before_cloud_v1';
       const RESERVED_NAMES = ['我', '每人自備', '待認領'];
@@ -1563,7 +1949,7 @@
             return rec;
           });
         });
-        return out;
+        return Object.assign(out, normalizeMedia(src));
       }
 
       // 照片改存 IndexedDB（容量遠大於 localStorage 的約 5MB）
@@ -1686,30 +2072,35 @@
         st.companions.forEach(c => m.set('trip/companion:' + c, { value: '1' }));
         Object.keys(TABLES).forEach(t => st[t].forEach(r => m.set(`${t}/${r.id}`, canon(t, r))));
         eachPhoto(st, (p, j) => m.set('photos/' + p.id, { journalId: String(j.id), author: p.author }));
+        (st.clips || []).forEach(c => m.set('clips/' + c.id, canonMedia('clips', c)));
+        if (st.track) m.set('tracks/main', canonMedia('tracks', st.track));
+        if (st.film) m.set('film/main', { value: st.film });
         return m;
       }
 
       // cloud.meta：每筆目前版本與修改時間；cloud.shadow：上次與雲端一致的版本
-      let cloud = { url: '', key: '', joined: false, tripId: '', rev: '', meta: {}, shadow: {} };
+      let cloud = { url: '', key: '', joined: false, tripId: '', rev: '', api: 0, meta: {}, shadow: {} }; // api ≥ 2 才能共享影片與軌跡
       function saveCloud() {
         try { localStorage.setItem(SYNC_KEY, JSON.stringify(cloud)); } catch (err) { setSaveFailed(true); }
       }
       function trackChanges() {
         if (!cloud.joined) return;
         const recs = toRecords(state);
+        const skip = k => isMediaKey(k) && !(cloud.api >= 2); // 主揪的 Code.gs 還是舊版時，先留在手機
         recs.forEach((data, k) => {
+          if (skip(k)) return;
           const h = hashOf(data), m = cloud.meta[k];
           if (!m || m.h !== h) cloud.meta[k] = { h, t: Math.max(Date.now(), m ? m.t + 1 : 0) };
         });
         Object.keys(cloud.meta).forEach(k => {
-          if (recs.has(k) || cloud.meta[k].h === 'DEL') return;
+          if (recs.has(k) || skip(k) || cloud.meta[k].h === 'DEL') return;
           if (cloud.shadow[k]) cloud.meta[k] = { h: 'DEL', t: Math.max(Date.now(), cloud.meta[k].t + 1) };
           else delete cloud.meta[k];
         });
         saveCloud();
       }
       function dirtyKeys() {
-        return cloud.joined ? Object.keys(cloud.meta).filter(k => cloud.meta[k].h !== cloud.shadow[k]) : [];
+        return cloud.joined ? Object.keys(cloud.meta).filter(k => cloud.meta[k].h !== cloud.shadow[k] && !(isMediaKey(k) && !(cloud.api >= 2))) : [];
       }
       function splitKey(k) { const i = k.indexOf('/'); return [k.slice(0, i), k.slice(i + 1)]; }
 
@@ -1731,6 +2122,15 @@
           });
           const j = data && state.journals.find(x => x.id === String(data.journalId));
           if (j) { j.photos = (j.photos || []).concat({ id, author: String(data.author || '我'), src: old ? old.src : '' }); photoStore.known.add(id); normalizePhotos(j); }
+        } else if (table === 'clips') {
+          const i = state.clips.findIndex(c => c.id === id);
+          if (!data) { if (i >= 0) state.clips.splice(i, 1); }
+          else if (cleanId(id)) { const rec = Object.assign({ id }, canonMedia('clips', data)); if (i >= 0) state.clips[i] = rec; else state.clips.push(rec); }
+        } else if (table === 'tracks') {
+          state.track = data && data.sig ? canonMedia('tracks', data) : null;
+        } else if (table === 'film') {
+          state.film = data ? String(data.value).slice(0, 2000) : '';
+          applyFilm();
         } else if (TABLES[table]) {
           const i = state[table].findIndex(r => r.id === id);
           if (!data) { if (i >= 0) state[table].splice(i, 1); return; }
@@ -1744,14 +2144,14 @@
       function mergeRemote(records) {
         let changed = 0;
         const seen = new Set();
-        const order = { trip: 0, itinerary: 1, journals: 2, expenses: 3, checklist: 4, photos: 5 };
+        const order = { trip: 0, itinerary: 1, journals: 2, expenses: 3, checklist: 4, photos: 5, clips: 6, tracks: 7, film: 8 };
         records.filter(r => r && r.table in order && r.id).sort((a, b) => order[a.table] - order[b.table]).forEach(r => {
           const k = `${r.table}/${r.id}`;
           seen.add(k);
           const gone = !!r.deleted;
           let h = 'DEL', data = null;
           if (!gone) {
-            data = r.table === 'trip' ? { value: String(r.data.value) } : r.table === 'photos' ? { journalId: String(r.data.journalId), author: String(r.data.author || '我') } : canon(r.table, r.data);
+            data = r.table === 'trip' ? { value: String(r.data.value) } : r.table === 'photos' ? { journalId: String(r.data.journalId), author: String(r.data.author || '我') } : MEDIA_TYPES[r.table] ? canonMedia(r.table, r.data) : canon(r.table, r.data);
             h = hashOf(data);
           }
           const m = cloud.meta[k];
@@ -1765,7 +2165,7 @@
         });
         // 有人在試算表整列刪除
         Object.keys(cloud.shadow).forEach(k => {
-          if (seen.has(k)) return;
+          if (seen.has(k) || (isMediaKey(k) && !(cloud.api >= 2))) return;
           const m = cloud.meta[k];
           if (m && m.h === cloud.shadow[k] && m.h !== 'DEL') { applyRecord(k, null); changed++; }
           if (!m || m.h === cloud.shadow[k]) delete cloud.meta[k];
@@ -1777,9 +2177,9 @@
 
       // ---------- 與 Apps Script 溝通 ----------
       class ApiError extends Error {}
-      async function api(action, extra) {
+      async function api(action, extra, ms) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 60000);
+        const timer = setTimeout(() => ctrl.abort(), ms || 60000);
         try {
           const res = await fetch(cloud.url, {
             method: 'POST',
@@ -1808,15 +2208,16 @@
       function setStatus(s) { syncStatus = s; renderCloudStatus(); }
       function renderCloudStatus() {
         const dot = document.getElementById('cloudStatusDot'), txt = document.getElementById('cloudStatusText'), btn = document.getElementById('btnQuickSyncCloud');
-        const n = dirtyKeys().length;
+        const held = clipUploadAllowed() ? 0 : waitingClips().length; // 等 Wi-Fi 的影片不算同步失敗
+        const n = dirtyKeys().length - held - badClips.size;
         let color = 'bg-amber-400', msg = '本機模式（尚未連雲端）';
         if (cloud.url) {
           if (syncStatus === 'busy') { color = 'bg-sky-400'; msg = '同步中…'; }
           else if (API_MESSAGES[syncStatus]) { color = 'bg-rose-500'; msg = API_MESSAGES[syncStatus]; }
-          else if (syncStatus === 'offline') msg = n ? `目前連不上雲端，${n} 筆已存手機、待上傳` : '目前連不上雲端，資料都在手機裡';
+          else if (syncStatus === 'offline') msg = n > 0 ? `目前連不上雲端，${n} 筆已存手機、待上傳` : '目前連不上雲端，資料都在手機裡';
           else if (!cloud.joined) msg = '尚未完成連線，請開「雲端共編設定」';
-          else if (n) msg = `${n} 筆等待上傳`;
-          else { color = 'bg-emerald-500'; msg = '已與旅伴同步'; }
+          else if (n > 0) msg = `${n} 筆等待上傳`;
+          else { color = 'bg-emerald-500'; msg = held ? `已同步，${held} 段影片等 Wi-Fi 上傳` : '已與旅伴同步'; }
         }
         dot.className = `w-2 h-2 rounded-full ${color}`;
         document.getElementById('mobileDot').className = cloud.url ? `block w-2.5 h-2.5 rounded-full ${color}` : '';
@@ -1847,16 +2248,20 @@
           if (session !== cloud) return false;
           if (!r.initialized) throw new ApiError('not_initialized');
           if (r.tripId !== cloud.tripId) throw new ApiError('trip_changed');
+          const upgraded = (Number(r.api) || 0) !== (cloud.api || 0);
+          cloud.api = Number(r.api) || 0;
           if (!r.unchanged) {
             const changed = mergeRemote(r.records || []);
             cloud.rev = r.rev;
             writeLocal(); saveCloud();
             if (changed) { renderAll(); checkIdentity(); }
           }
+          if (upgraded) trackChanges();
           await pushDirty();
           if (session !== cloud) return false;
           setStatus('');
           fetchMissingPhotos();
+          fetchMedia();
           return true;
         } catch (err) {
           if (session === cloud) noteError(err);
@@ -1873,9 +2278,17 @@
         const session = cloud;
         const recs = toRecords(state);
         const ops = [], sent = {}, uploads = [];
+        const line = state.track ? await mediaStore.get('track:' + state.track.sig).catch(() => '') : '';
         dirtyKeys().forEach(k => {
           const [table, id] = splitKey(k), m = cloud.meta[k];
           if (table === 'photos' && m.h !== 'DEL' && !cloud.shadow[k]) { uploads.push(k); return; }
+          if (table === 'clips' && m.h !== 'DEL' && !cloud.shadow[k]) return; // 影片本體另外上傳
+          if (table === 'tracks' && m.h !== 'DEL') {
+            if (!line) return;
+            ops.push({ table, id, t: m.t, data: Object.assign({ points: line }, recs.get(k)) });
+            sent[k] = m.h;
+            return;
+          }
           ops.push(m.h === 'DEL' ? { table, id, t: m.t, deleted: true } : { table, id, t: m.t, data: recs.get(k) });
           sent[k] = m.h;
         });
@@ -1900,6 +2313,7 @@
           saveCloud();
           renderCloudStatus();
         }
+        if (cloud.api >= 2) await pushClips(session);
       }
 
       let fetching = false;
@@ -1937,7 +2351,8 @@
       }
 
       function resetCloud() {
-        cloud = { url: '', key: '', joined: false, tripId: '', rev: '', meta: {}, shadow: {} };
+        cloud = { url: '', key: '', joined: false, tripId: '', rev: '', api: 0, meta: {}, shadow: {} };
+        badClips.clear();
         clearTimeout(syncTimer);
         try { localStorage.removeItem(CLOUD_STORAGE_KEY); } catch (err) {}
         saveCloud();
@@ -1946,11 +2361,12 @@
       }
 
       async function connectCloud(url, key, fromLink) {
-        cloud = { url, key, joined: false, tripId: '', rev: '', meta: {}, shadow: {} };
+        cloud = { url, key, joined: false, tripId: '', rev: '', api: 0, meta: {}, shadow: {} };
         saveCloud();
         setStatus('busy');
         try {
           const r = await api('getAll', {});
+          cloud.api = Number(r.api) || 0;
           setStatus('');
           if (r.initialized) {
             if (isDisposable()) joinTrip(r);
@@ -1982,8 +2398,10 @@
         mergeRemote(r.records || []);
         cloud.joined = true;
         saveState();
+        applyFilm();
         renderAll();
         fetchMissingPhotos();
+        fetchMedia();
         currentUserConfirmed = false;
         checkIdentity();
         showToast('已加入共編旅程');
@@ -1996,6 +2414,7 @@
           const shadow = {}, meta = {}, now = Date.now();
           toRecords(state).forEach((data, k) => {
             const [table, id] = splitKey(k), h = hashOf(data);
+            if (isMediaKey(k)) return; // 影片、軌跡在建立後再同步
             meta[k] = { h, t: now };
             if (table === 'photos') return;
             shadow[k] = h;
@@ -2028,6 +2447,8 @@
         state.expenses.forEach(e => { e.payer = f(e.payer); e.splitWith = Array.from(new Set((e.splitWith || []).map(f))); });
         state.journals.forEach(j => { j.author = f(j.author || '我'); (j.photos || []).forEach(p => { p.author = f(p.author); }); });
         state.checklist.forEach(c => { c.assignee = f(c.assignee); });
+        state.clips.forEach(c => { c.author = f(c.author); });
+        if (state.track) state.track.author = f(state.track.author);
         if (currentUser === from) setCurrentUser(to);
         saveState();
         renderAll();
@@ -3087,6 +3508,7 @@
               const parsed = JSON.parse(ev.target.result);
               if (!parsed || !parsed.trip || !Array.isArray(parsed.companions)) throw new Error('bad format');
               state = normalizeState(parsed);
+              dropAbsentMedia();
               saveState();
               renderAll();
               showToast('備份匯入成功！');
@@ -3232,6 +3654,7 @@
           if (blockedByCloud()) return;
           const replace = () => {
             state = normalizeState(parsed);
+            dropAbsentMedia();
             saveState();
             renderAll();
             closePasteJsonModal();
@@ -3745,8 +4168,10 @@
         const id = btn.dataset.delJournal;
         confirmDelete((state.journals.find(j => j.id === id) || {}).place, () => {
           state.journals = state.journals.filter(j => j.id !== id);
+          state.clips = state.clips.filter(c => c.journalId !== id); // 這一站的影片一起移除
           saveState();
           renderAll();
+          loadMedia();
           showToast('已刪除足跡紀錄');
         });
       });
@@ -4083,7 +4508,12 @@
       function v38ActiveTrack(){return v38Track?.scope===v38RouteScope()?v38Track:null;}
       function v38TrackLabel(){
         const t=v38ActiveTrack(),el=fEl('v38GPXStatus');if(!el)return;
-        el.textContent=t?'已採用 '+t.name+'｜'+t.count+' 原始點｜依足跡範圍擷取'+(t.stride>1?'，簡化顯示':'')+'。本機資料，不是導航。':v38Track?'已切換旅程／足跡，舊 GPX 不套用；請重新匯入。':'至少兩個含座標足跡，依序比對單一連續 GPX track；不修改足跡。';
+        if(!film.demo&&state.track){
+          const who=state.track.author?'（'+state.track.author+' 匯入）':'';
+          el.textContent=t?'使用中：'+state.track.name+who+'，'+(cloud.joined&&cloud.api>=2?'旅伴共用。':'存在這支手機。')+'距離為估算，不是導航。':v38Track&&v38Track.error?'「'+state.track.name+'」和目前足跡對不起來（'+v38Track.error+'），先用原本路線。':'「'+state.track.name+'」'+who+'載入中…';
+          return;
+        }
+        el.textContent=t?'示範中使用 '+t.name:'至少要有兩個含座標的足跡，軌跡要依序經過各站 1.5 公里內。不會修改足跡。';
       }
 
       function fSetLegs(legs, kind){
@@ -4127,8 +4557,9 @@
       }
       function fSync(){
         if(film.busy||v3d.isPlaying){film.pendingSync=true;return;}
+        if(!film.demo&&(film.wasDemo||film.pendingFilm)){film.pendingFilm=false;applyFilm();}film.wasDemo=!!film.demo;
         const trip=fTrip(),stops=fStopData(),sig=stops.map(s=>s.id+':'+s.lat+','+s.lng).join('|')+'|'+film.demo;
-        v3d.stops=stops;film.timelineCache=null;v372Refresh();v38TrackLabel();
+        v3d.stops=stops;film.timelineCache=null;activateTrack();v372Refresh();v38TrackLabel();
         fEl('v3dIntroTitle').textContent=trip.name;
         fEl('v3dOutroTitle').textContent=trip.name;
         fEl('v3dHudStart').textContent=stops[0]?.place||'起點';
@@ -4152,8 +4583,17 @@
 
       const v372Clips=[],v372Media=new Map();
       let v372Active=null,v372Importing=false,v372Epoch=0;
-      const v372Scope=()=>film.demo?'demo:'+film.demo:'trip:'+(cloud.tripId||state.trip.name||'local');
-      const v372ForStops=()=>v372Clips.filter(c=>c.scope===v372Scope()&&v3d.stops.some(st=>st.id===c.stopId));
+      const v372Scope=()=>film.demo?'demo:'+film.demo:'trip';
+      const v372AllForStops=()=>v372Clips.filter(c=>c.scope===v372Scope()&&v3d.stops.some(st=>st.id===c.stopId));
+      const v372ForStops=()=>v372AllForStops().filter(c=>c.url!=='');
+      // 片段太多時每站輪流各取一段，不會全被前幾站用掉；每支手機選到的都一樣
+      function v372Choose(clips,max){
+        const groups=v3d.stops.map(st=>clips.filter(c=>c.stopId===st.id).sort((a,b)=>a.id<b.id?-1:1)),out=[];
+        for(let k=0;out.length<max&&groups.some(g=>g.length>k);k++)for(const g of groups)if(g.length>k&&out.length<max)out.push(g[k]);
+        return out;
+      }
+      function v372Room(total,photoCount){const cap=Math.max(2,Math.floor(total/4.8));return Math.min(CLIP.perFilm,cap-(photoCount?Math.min(2,photoCount,cap-1):0));}
+      const v372Wanted=(total,photoCount)=>v372Choose(v372AllForStops(),v372Room(total,photoCount));
       const v372ById=id=>v372ForStops().find(c=>c.id===id);
       function v372Refresh(){
         const sel=fEl('v372Stop'),list=fEl('v372Clips');if(!sel||!list)return;
@@ -4161,16 +4601,29 @@
         v3d.stops.forEach(st=>{const opt=document.createElement('option');opt.value=st.id;opt.textContent=st.place;sel.appendChild(opt);});
         if([...sel.options].some(o=>o.value===previous))sel.value=previous;
         list.replaceChildren();
-        for(const c of v372ForStops()){
-          const row=document.createElement('div');row.className='flex items-center justify-between gap-2 rounded bg-slate-800 px-2 py-1';
-          const title=document.createElement('span');title.className='min-w-0 truncate';title.textContent=(v3d.stops.find(s=>s.id===c.stopId)?.place||'足跡')+' · '+c.name+' · '+c.duration.toFixed(1)+'秒';
-          const del=document.createElement('button');del.type='button';del.textContent='移除';del.className='shrink-0 text-rose-300';del.disabled=film.busy||v3d.isPlaying||v372Importing;
-          del.onclick=()=>{if(film.busy||v3d.isPlaying||v372Importing)return;v372Drop(c);film.timelineCache=null;v372Refresh();fApply(0);};row.append(title,del);list.append(row);
+        const locked=film.busy||v3d.isPlaying||v372Importing,all=v372AllForStops();
+        for(const c of all){
+          const row=document.createElement('div');row.className='flex items-center gap-2 rounded-lg bg-slate-800 p-2';
+          const pic=document.createElement('img');pic.alt='';pic.className='w-12 h-12 rounded object-cover bg-slate-700 shrink-0';if(c.thumb)pic.src=c.thumb;
+          const text=document.createElement('div');text.className='min-w-0 flex-1';
+          const title=document.createElement('p');title.className='truncate text-sm';title.textContent=v3d.stops.find(s=>s.id===c.stopId)?.place||'足跡';
+          const where=badClips.has(c.id)?'沒有上傳':!cloud.joined?'存在這支手機':!(cloud.api>=2)?'尚未共享':!clipUploaded(c.id)?(clipUploadAllowed()?'等待上傳':'等 Wi-Fi 上傳'):c.url?'已共享':'已共享・做影片時下載';
+          const info=document.createElement('p');info.className='text-xs text-slate-400';info.textContent=(c.author||'我')+'・'+c.duration.toFixed(0)+' 秒・'+where;
+          text.append(title,info);
+          const del=document.createElement('button');del.type='button';del.textContent='移除';del.className='shrink-0 px-2 py-2 text-xs text-rose-300';del.disabled=locked;del.onclick=()=>removeClip(c.id);
+          row.append(pic,text,del);list.append(row);
         }
-        if(!list.childNodes.length)list.textContent='尚未匯入本機影片';
-        fEl('v372Files').disabled=film.busy||v3d.isPlaying||v372Importing||!v3d.stops.length;
+        if(!list.childNodes.length)list.textContent='還沒有影片片段';
+        const full=state.clips.length>=CLIP.perTrip,waiting=waitingClips(),far=all.filter(c=>!c.url&&clipUploaded(c.id));
+        fEl('v372Count').textContent=state.clips.length+'/'+CLIP.perTrip+' 段';
+        fEl('v372Files').disabled=locked||!v3d.stops.length||!!film.demo||full;
+        fEl('v372PickLabel').classList.toggle('opacity-50',fEl('v372Files').disabled);
+        const up=fEl('v372Upload');up.hidden=!waiting.length||clipUploadAllowed();up.textContent='不等 Wi-Fi，現在上傳 '+waiting.length+' 段（'+mb(waiting.reduce((n,c)=>n+c.bytes,0))+'）';
+        const down=fEl('v372Download');down.hidden=!far.length;down.disabled=locked;down.textContent='先下載旅伴影片 '+far.length+' 段（'+mb(far.reduce((n,c)=>n+c.bytes,0))+'）';
+        fEl('v372Old').hidden=!(cloud.joined&&!(cloud.api>=2));
+        renderCloudStatus();
       }
-      function v372Drop(c){const i=v372Clips.indexOf(c);if(i>=0)v372Clips.splice(i,1);URL.revokeObjectURL(c.url);}
+      function v372Drop(c){const i=v372Clips.indexOf(c);if(i>=0)v372Clips.splice(i,1);if(c.url)URL.revokeObjectURL(c.url);}
       function v372Wait(v,events,ready,ms=8000){
         return new Promise((resolve,reject)=>{let done=false;let timer;
           const cleanup=()=>{clearTimeout(timer);events.forEach(e=>v.removeEventListener(e,onReady));v.removeEventListener('error',onError);};
@@ -4182,26 +4635,29 @@
       function v372NewMedia(url){const v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.muted=true;v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;left:-3px;top:-3px;width:1px;height:1px;opacity:0;pointer-events:none';v.src=url;document.body.appendChild(v);return v;}
       function v372Release(v){if(!v)return;try{v.pause();v.removeAttribute('src');v.load();v.remove();}catch(_){}}
       async function v372Import(files,stopId){
-        if(v372Importing||film.busy||v3d.isPlaying||!v3d.stops.some(s=>s.id===stopId))return;
-        const scope=v372Scope();v372Importing=true;v372Refresh();let good=0,bad=0;
-        const status=fEl('v372Status');status.textContent='檢查本機影片格式…';
+        if(v372Importing||film.busy||v3d.isPlaying||film.demo||!v3d.stops.some(s=>s.id===stopId))return;
+        v372Importing=true;v372Refresh();let good=0;const bad=[],trip=cloud.tripId+state.trip.name;
+        const from=Math.max(0,Number(fEl('v372From').value)||0);
         try{
-          for(const file of files){
-            if(v372Clips.length>=8||file.size>150*1024*1024||v372Clips.reduce((n,c)=>n+c.bytes,0)+file.size>400*1024*1024){bad++;continue;}
-            if(!(/^video\//.test(file.type)||/\.(mp4|mov|webm|m4v)$/i.test(file.name))){bad++;continue;}
-            const url=URL.createObjectURL(file),v=v372NewMedia(url);
+          for(let i=0;i<files.length;i++){
+            const file=files[i],label='「'+file.name+'」';
+            if(state.clips.length>=CLIP.perTrip){bad.push('整趟旅程最多 '+CLIP.perTrip+' 段，其餘沒有加入');break;}
+            if(file.size>CLIP.sourceMB*1048576){bad.push(label+'超過 '+CLIP.sourceMB+' MB');continue;}
+            if(!(/^video\//.test(file.type)||/\.(mp4|mov|webm|m4v)$/i.test(file.name))){bad.push(label+'不是影片');continue;}
             try{
-              await v372Wait(v,['loadedmetadata','loadeddata','canplay'],()=>v.readyState>=2&&v.videoWidth>0&&Number.isFinite(v.duration));
-              if(v.duration<.7||v372Scope()!==scope||!v3d.stops.some(st=>st.id===stopId))throw Error('影片不足或已切換旅程');
-              const start=Math.min(Math.max(0,v.duration*.10),2);v.currentTime=start;
-              if(v.seeking)await v372Wait(v,['seeked','loadeddata'],()=>!v.seeking&&v.readyState>=2);
-              const poster=document.createElement('canvas'),scale=Math.min(1,720/Math.max(v.videoWidth,v.videoHeight));
-              poster.width=Math.max(1,Math.round(v.videoWidth*scale));poster.height=Math.max(1,Math.round(v.videoHeight*scale));poster.getContext('2d').drawImage(v,0,0,poster.width,poster.height);
-              v372Clips.push({id:'localclip-'+Date.now()+'-'+good+'-'+Math.random().toString(36).slice(2),scope,stopId,url,name:file.name,bytes:file.size,duration:v.duration,start,poster});
-              good++;
-            }catch(e){URL.revokeObjectURL(url);bad++;}finally{v372Release(v);}
+              const out=await encodeClip(file,from,p=>mediaStatus('正在處理第 '+(i+1)+'/'+files.length+' 段 '+Math.round(p*100)+'%，請停在這個畫面'));
+              if(trip!==cloud.tripId+state.trip.name||!state.journals.some(j=>j.id===stopId))throw Error('旅程已切換');
+              const id=uid('clip');
+              await mediaStore.put('clip:'+id,out.blob);await mediaStore.put('thumb:'+id,out.thumb);
+              state.clips.push(Object.assign({id},canonMedia('clips',{journalId:stopId,author:currentUser||'我',name:file.name.slice(0,80),duration:out.duration,bytes:out.blob.size,mime:out.mime})));
+              await saveState();good++;
+            }catch(e){bad.push(label+(e&&e.name==='QuotaExceededError'?'手機空間不足':(e&&e.message)||'無法處理'));}
           }
-        }finally{v372Importing=false;film.timelineCache=null;v372Refresh();status.textContent='已加入 '+good+' 段，略過 '+bad+' 段（格式、大小、解碼或旅程切換限制）。';if(!film.busy&&!v3d.isPlaying)fApply(0);}
+        }finally{
+          v372Importing=false;await loadMedia();
+          mediaStatus((good?'已加入 '+good+' 段。':'')+(bad.length?'沒有加入：'+bad.join('；'):'')||'沒有選到影片');
+          if(good)syncNow();
+        }
       }
       // Respect original clip length, with a maximum of 8 seconds; allocate unused time to photos.
       function v372Allocate(shots,budget){
@@ -4214,7 +4670,7 @@
         return {ds,rest};
       }
       function v372Plan(picks,clips,total){
-        const cap=Math.max(2,Math.floor(total/4.8)),reserve=picks.length?Math.min(2,picks.length,cap-1):0,video=clips.slice(0,cap-reserve).map(c=>({kind:'clip',c,stopIdx:v3d.stops.findIndex(st=>st.id===c.stopId)})).filter(c=>c.stopIdx>=0);
+        const cap=Math.max(2,Math.floor(total/4.8)),video=v372Choose(clips,v372Room(total,picks.length)).filter(c=>c.url!=='').map(c=>({kind:'clip',c,stopIdx:v3d.stops.findIndex(st=>st.id===c.stopId)})).filter(c=>c.stopIdx>=0);
         const room=Math.max(0,cap-video.length),photos=room===0?[]:picks.length>room?(room===1?[picks.slice().sort((a,b)=>b.m.quality-a.m.quality)[0]]:Array.from({length:room},(_,i)=>picks[Math.round(i*(picks.length-1)/(room-1))])):picks;
         return [...photos.map(x=>({...x,kind:'photo'})),...video].sort((a,b)=>a.stopIdx-b.stopIdx||(a.kind==='photo'?-1:0)-(b.kind==='photo'?-1:0));
       }
@@ -4250,6 +4706,7 @@
             if(film.original&&film.audio){
               m.node=film.audio.createMediaElementSource(v);m.gain=film.audio.createGain();m.gain.gain.value=0;m.node.connect(m.gain);m.gain.connect(film.audio.destination);if(record&&film.dest)m.gain.connect(film.dest);v.muted=false;
             }
+            if(!c.sharp){const pc=document.createElement('canvas');pc.width=v.videoWidth;pc.height=v.videoHeight;pc.getContext('2d').drawImage(v,0,0);c.poster=pc;c.sharp=true;} // 轉場用清楚的首格取代縮圖
             // Verify the browser accepts local playback before the recording begins.
             let playTimer;try{await Promise.race([Promise.resolve(v.play()),new Promise((_,reject)=>{playTimer=setTimeout(()=>reject(Error('影片播放逾時')),4000);})]);}finally{clearTimeout(playTimer);v.pause();}
             if(epoch!==v372Epoch||film.cancel)throw Error('取消');
@@ -4297,7 +4754,7 @@
       function fTimeline(){
         const n=v3d.stops.length,total=film.duration,segs=[],cfg=V37_STYLE[film.style]||V37_STYLE.cinema;
         if(!n)return {segs:[{type:'intro',start:0,end:total,fromFrac:0,toFrac:0}],total};
-        const picks=v37Select(),q=v372Plan(picks,v372ForStops(),total),photoQ=q.filter(x=>x.kind==='photo');
+        const picks=v37Select(),q=v372Plan(picks,film.demo?v372ForStops():v372AllForStops(),total),photoQ=q.filter(x=>x.kind==='photo');
         const hero=photoQ.slice().sort((a,b)=>b.m.quality-a.m.quality)[0]||q[0],last=q.at(-1),intro=total*.065,outro=total*.10,mapWeight=v3d.totalKm>0.03?(q.length?Math.max(.08,Math.min(.42,cfg.map/Math.max(.5,v3d.speed||1))):0.72):0;
         const mapBudget=total*mapWeight,budget=total-intro-outro-mapBudget,alloc=q.length?v372Allocate(q,budget):null;
         const routeIdx=Array.from({length:n},(_,i)=>i).filter(i=>i>0&&(v3d.stopFracs[i]||0)>(v3d.stopFracs[i-1]||0)+.000001);
@@ -4682,7 +5139,7 @@
         }
       }
       function fControls(lock){
-        ['v3dPlayBtn','v3dRestartBtn','v3dSlider','v3dPitch','v3dStyleSel','v3dSpeedSel','v3dDuration','v3dMusic','v3dMusicFile','v3dLoadTainanPreset','v3dLegacyBtn','v3dCacheRoad','v37Style','v37CampDemo','v37Ambient','v372Stop','v372Files','v372Original','v372Resolution','v372FPS','v38Palette','v38Vehicle','v38Camera','v38Detail','v38GPX','v38ClearGPX'].forEach(id=>{const e=fEl(id);if(e)e.disabled=lock;});
+        ['v3dPlayBtn','v3dRestartBtn','v3dSlider','v3dPitch','v3dStyleSel','v3dSpeedSel','v3dDuration','v3dMusic','v3dMusicFile','v3dLoadTainanPreset','v3dLegacyBtn','v3dCacheRoad','v37Style','v37CampDemo','v37Ambient','v372Stop','v372Files','v372From','v372Upload','v372Download','v372Original','v372Resolution','v372FPS','v38Palette','v38Vehicle','v38Camera','v38Detail','v38GPX','v38ClearGPX'].forEach(id=>{const e=fEl(id);if(e)e.disabled=lock;});
         document.querySelectorAll('.v3d-aspect-btn').forEach(e=>e.disabled=lock);fEl('v3dStopsList').querySelectorAll('input,button').forEach(e=>e.disabled=lock||!!film.demo);v372Refresh();
       }
       async function fPrepare(){
@@ -4731,6 +5188,7 @@
       }
       async function fPlay(){
         if(film.busy||v3d.isPlaying||v372Importing||!v3d.stops.length){if(!v3d.stops.length)showToast('請先新增含座標足跡，或試播示範');return;}
+        if(!film.skipMissing&&askDownload())return;
         if(v3d.elapsed>=film.duration-.05)v3d.elapsed=0;
         film.busy=true;film.cancel=false;fControls(true);fAudioClose();
         try{await fAudioOpen();await fPrepare();film.timelineCache=null;film.frozen={trip:fTrip(),timeline:fTimeline()};if(film.frozen.timeline.needsMoreMedia)showToast('素材太短，預覽將延長結尾；正式輸出前請增加素材');await fAudioStart(v3d.elapsed,false);await v372Prepare(film.frozen.timeline,false);
@@ -4752,6 +5210,7 @@
         if(film.busy||v3d.isRecording){fFinish(true);return;}if(v372Importing){showToast('請等本機素材檢查完成');return;}
         if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream){showToast('此瀏覽器不支援畫布錄影，請使用新版 Chrome / Edge');return;}
         if(!v3d.stops.length){showToast('沒有可生成的足跡，請先新增座標或試播示範');return;}
+        if(!film.skipMissing&&askDownload())return;
         fStop();film.busy=true;film.cancel=false;fControls(true);fEl('v3dRecordLabel').textContent='取消生成';
         fEl('v3dRecBadge').classList.remove('hidden');fEl('v3dRecBadge').lastChild.textContent=' 準備影片中…';
         film.legacy=false;fEl('v3dRecordCanvas').style.display='block';fEl('v3dLegacyBtn').textContent='傳統地圖預覽';
@@ -4991,7 +5450,11 @@
       });
       document.querySelectorAll('.v3d-aspect-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          v3d.aspect = btn.dataset.v3dAspect;
+          setAspect(btn.dataset.v3dAspect);
+        });
+      });
+      function setAspect(aspect) {
+          v3d.aspect = aspect;
           const f = document.getElementById('v3dStageFrame');
           f.classList.toggle('aspect-landscape', v3d.aspect === 'landscape');
           f.classList.toggle('aspect-portrait', v3d.aspect === 'portrait');
@@ -5002,8 +5465,7 @@
           });
           film.tilePlan=null;fApply(v3d.elapsed);
           setTimeout(() => { if (v3d.map&&film.legacy) v3d.map.invalidateSize(); }, 80);
-        });
-      });
+      }
 
       document.getElementById('v3dStopsList').addEventListener('change', (e) => {
         const input = e.target.closest('[data-v3d-stop-photo]');
@@ -5048,8 +5510,8 @@
       fEl('v37CampDemo').addEventListener('click',()=>{if(film.busy)return;fStop();film.demo=film.demo==='camp'?false:'camp';v3d.lastSig='';fSync();});
       fEl('v37Style').addEventListener('change',e=>{fStop();film.style=e.target.value;film.timelineCache=null;film.music=film.style!=='asmr';fEl('v3dMusic').value=film.music?'on':'off';fApply(0);});
       for(const [id,key] of [['v38Palette','palette'],['v38Vehicle','vehicle'],['v38Camera','camera'],['v38Detail','detail']])fEl(id).addEventListener('change',e=>{fStop();film[key]=e.target.value;reliefMesh=null;f371Cache=null;fApply(v3d.elapsed);});
-      fEl('v38GPX').addEventListener('change',async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||film.busy||v3d.isPlaying)return;const scope=v38RouteScope(),token=++v38ImportToken;try{if(file.size>5*1024*1024)throw Error('GPX 超過 5 MB');const points=v38ReadGPX(await file.text());if(token!==v38ImportToken)return;if(scope!==v38RouteScope()||film.busy||v3d.isPlaying)throw Error('旅程已切換或正在輸出');const result=v38MatchGPX(points,v3d.stops);v38Track={scope,name:file.name,count:points.length,...result};++film.routeRequest;v3d.style='offline';fEl('v3dStyleSel').value='offline';film.legacy=false;fEl('v3dRecordCanvas').style.display='block';fEl('v3dLegacyBtn').textContent='傳統地圖預覽';fStraight();showToast('已匯入本機 GPX，未變更原足跡');}catch(err){if(token!==v38ImportToken)return;fEl('v38GPXStatus').textContent='未匯入：'+err.message;showToast('GPX 未匯入');}});
-      fEl('v38ClearGPX').addEventListener('click',()=>{if(film.busy||v3d.isPlaying)return;v38Track=null;++v38ImportToken;++film.routeRequest;fStraight();showToast('已回復原路線');});
+      fEl('v38GPX').addEventListener('change',async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||film.busy||v3d.isPlaying)return;const scope=v38RouteScope(),token=++v38ImportToken;try{if(file.size>5*1024*1024)throw Error('GPX 超過 5 MB');const points=v38ReadGPX(await file.text());if(token!==v38ImportToken)return;if(scope!==v38RouteScope()||film.busy||v3d.isPlaying)throw Error('旅程已切換或正在輸出');const result=v38MatchGPX(points,v3d.stops);if(film.demo)v38Track={scope,name:file.name,count:points.length,...result};else{const enc=packTrack(points),sig=hashOf(enc);v38MatchGPX(decodeLine(enc),v3d.stops);await mediaStore.put('track:'+sig,enc);state.track={name:file.name.slice(0,80),author:currentUser||'我',count:points.length,sig};saveState();trackPoints={sig,points:decodeLine(enc)};activateTrack();}++film.routeRequest;v3d.style='offline';fEl('v3dStyleSel').value='offline';film.legacy=false;fEl('v3dRecordCanvas').style.display='block';fEl('v3dLegacyBtn').textContent='傳統地圖預覽';fStraight();showToast(cloud.joined&&cloud.api>=2&&!film.demo?'已匯入軌跡，旅伴也會用到':'已匯入軌跡，未變更原足跡');}catch(err){if(token!==v38ImportToken)return;fEl('v38GPXStatus').textContent='未匯入：'+err.message;showToast('GPX 未匯入');}});
+      fEl('v38ClearGPX').addEventListener('click',()=>{if(film.busy||v3d.isPlaying)return;const clear=()=>{if(!film.demo&&state.track){state.track=null;trackPoints={sig:'',points:null};saveState();}v38Track=null;++v38ImportToken;++film.routeRequest;fStraight();showToast('已回復原路線');};if(!film.demo&&state.track&&cloud.joined)openConfirm('移除軌跡','旅伴那邊也會一起移除，確定嗎？',clear);else clear();});
       fEl('v372Files').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]),stop=fEl('v372Stop').value;e.target.value='';await v372Import(files,stop);});
       fEl('v372Original').addEventListener('change',e=>{fStop();film.original=e.target.checked;});
       fEl('v372Resolution').addEventListener('change',e=>{fStop();film.resolution=Number(e.target.value)===720?720:1080;film.tilePlan=null;fApply(v3d.elapsed);});
@@ -5163,16 +5625,21 @@
         v39Render();
       }
 
+      initMedia();
       // Initial render
       campInit();
       v39Init();
       renderAll();
       if (history.state && TAB_TITLES[history.state.tab]) switchTab(history.state.tab); // 重新整理後留在原頁
       (async () => {
+        await mediaStore.init();
         await hydratePhotos();
+        applyFilm();
+        await loadMedia();
         await saveState(); // 舊版存檔在這裡把照片搬進照片庫
         renderAll();
         sweepPhotos();
+        sweepMedia();
         const q = new URLSearchParams(window.location.search);
         const link = (q.get('api') || '').trim();
         const key = new URLSearchParams(window.location.hash.slice(1)).get('key') || '';
@@ -5198,6 +5665,9 @@
         if (e.key === SYNC_KEY) { loadCloud(); renderCollabBar(); return; }
         state = loadState();
         await hydratePhotos();
+        await mediaStore.init();
+        applyFilm();
+        await loadMedia();
         renderAll();
       });
     })();
