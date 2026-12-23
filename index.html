@@ -1369,7 +1369,7 @@
   <script>
     (function () {
       'use strict';
-      // 版本 v3.9.1（手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
+      // 版本 v3.9.2（行程頁可增減天數；手機首頁精品介面；露營紀錄小幫手／電影地形／本機 GPX）：保留 v3.5 官方營區全量及既有同步資料格式
 
       const STORAGE_KEY = 'travel_companion_v3';
       const DEFAULT_RATES = {
@@ -2423,7 +2423,7 @@
             const d = idx + 1;
             const active = String(itineraryFilterDay) === String(d);
             return `<button type="button" data-itin-filter="${d}" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition ${active ? 'bg-slate-900 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'}">Day ${d}</button>`;
-          }).join('');
+          }).join('') + (days < 30 ? `<button type="button" data-add-day class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-dashed border-brand-600 text-brand-700 bg-white">＋ 加一天</button>` : '');
 
         const listEl = document.getElementById('itineraryList');
         const targetDays = itineraryFilterDay === 'all'
@@ -2435,13 +2435,13 @@
           const items = state.itinerary
             .filter(it => Number(it.day) === d)
             .sort((a, b) => String(a.time).localeCompare(String(b.time)));
-          if (itineraryFilterDay === 'all' && items.length === 0) return;
 
           html += `
             <div class="card p-4 sm:p-5">
               <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                 <h3 class="text-sm font-bold text-slate-900">${esc(computeDayDateLabel(d))}</h3>
-                <span class="text-xs text-slate-500">${items.length} 個行程點</span>
+                <span class="flex items-center gap-2 text-xs text-slate-500">${items.length} 個行程點
+                  ${days > 1 ? `<button type="button" data-del-day="${d}" class="px-2.5 py-1.5 rounded-lg border border-rose-200 text-rose-600 bg-white font-medium">刪除這天</button>` : ''}</span>
               </div>
               ${items.length === 0 ? `<p class="text-xs text-slate-400 py-3">這天還沒安排行程，上方表單可新增。</p>` : `
                 <div class="space-y-2.5">
@@ -3533,15 +3533,52 @@
         showToast('已加入行程');
       });
 
+      function changeDays(focusDay, msg) {
+        itineraryFilterDay = focusDay;
+        saveState();
+        renderAll();
+        if (focusDay !== 'all') document.getElementById('itinDay').value = focusDay;
+        showToast(msg);
+      }
+      function addDay() {
+        const days = Math.max(1, Number(state.trip.days) || 1);
+        if (days >= 30) { showToast('最多 30 天'); return; }
+        state.trip.days = days + 1;
+        changeDays(String(days + 1), `已新增 Day ${days + 1}`);
+      }
+      // 刪除一天：該天行程移除、後面的天數往前遞補；記帳和足跡不刪，併到相鄰的一天
+      function removeDay(d) {
+        const days = Math.max(1, Number(state.trip.days) || 1);
+        if (days <= 1) return;
+        const count = list => list.filter(x => Number(x.day) === d).length;
+        const n = count(state.itinerary), kept = count(state.expenses) + count(state.journals);
+        const keepName = d > 1 ? `Day ${d - 1}` : '新的 Day 1';
+        const parts = [n ? `這天的 ${n} 個行程會一起刪除。` : '這天沒有行程。'];
+        if (kept) parts.push(`記帳和足跡共 ${kept} 筆會保留，改到${keepName}。`);
+        if (d < days) parts.push('後面的天數會往前遞補。');
+        if (cloud.joined) parts.push('旅伴那邊也會一起更新。');
+        openConfirm(`刪除 Day ${d}`, parts.join(''), () => {
+          const shift = x => { const k = Number(x.day); if (k > d || (k === d && d > 1)) x.day = k - 1; };
+          state.itinerary = state.itinerary.filter(x => Number(x.day) !== d);
+          [state.itinerary, state.expenses, state.journals].forEach(list => list.forEach(shift));
+          state.trip.days = days - 1;
+          changeDays('all', `已刪除 Day ${d}，目前共 ${days - 1} 天`);
+        });
+      }
+
       document.getElementById('itineraryDayFilter').addEventListener('click', (e) => {
+        if (e.target.closest('[data-add-day]')) { addDay(); return; }
         const btn = e.target.closest('[data-itin-filter]');
         if (!btn) return;
         itineraryFilterDay = btn.dataset.itinFilter;
+        if (itineraryFilterDay !== 'all') document.getElementById('itinDay').value = itineraryFilterDay; // 新增行程時預設就是這一天
         renderItinerary();
         if (window.lucide) window.lucide.createIcons();
       });
 
       document.getElementById('itineraryList').addEventListener('click', (e) => {
+        const dayBtn = e.target.closest('[data-del-day]');
+        if (dayBtn) { removeDay(Number(dayBtn.dataset.delDay)); return; }
         const cycleBtn = e.target.closest('[data-cycle-itin]');
         if (cycleBtn) {
           const item = state.itinerary.find(i => i.id === cycleBtn.dataset.cycleItin);
